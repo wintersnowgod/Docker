@@ -8,6 +8,7 @@ syncthing/syncthing/
 filebrowser/filebrowser/
 filebrowserquantum/filebrowser/data/tmp
 filebrowserquantum/filebrowser/data/database.db
+filebrowserquantum/filebrowser/data/filebrowser.sqlite
 pihole/pihole/
 immich/immich/
 homarr/homarr/
