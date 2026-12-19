@@ -19,11 +19,12 @@ services:
     volumes:
       # Do not edit the next line. If you want to change the media storage location on your system, edit the value of UPLOAD_LOCATION in the .env file
       - ${UPLOAD_LOCATION}:/data
+      - ./immich/cache:/cache
       - /etc/localtime:/etc/localtime:ro
     env_file:
       - .env
     ports:
-      - "2283:2283"
+      - '2283:2283'
     depends_on:
       - redis
       - database
@@ -48,9 +49,7 @@ services:
       file: hwaccel.ml.yml
       service: openvino # set to one of [armnn, cuda, rocm, openvino, openvino-wsl, rknn] for accelerated inference - use the `-wsl` version for WSL2 where applicable
     volumes:
-      - ./immich/ml/model-cache:/cache
-      - ./immich/ml/dotcache:/.cache
-      - ./immich/ml/config:/.config
+      - model-cache:/cache
     env_file:
       - .env
     restart: unless-stopped
@@ -59,21 +58,19 @@ services:
 
   redis:
     container_name: immich_redis
-    image: docker.io/valkey/valkey:9@sha256:c123e3715db63d06d4ad6964884037aa0d5d4d703939b9929954112889708e1d
-    volumes:
-      - ./immich/redis:/data
+    image: docker.io/valkey/valkey:9@sha256:3add1a336a920ea54770a001ab6feb3da5fceea96a40373a3a2cd469b815f0b7
     healthcheck:
       test: redis-cli ping | grep -q PONG || exit 1
     restart: unless-stopped
 
   database:
     container_name: immich_postgres
-    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0
     environment:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_DB: ${DB_DATABASE_NAME}
-      POSTGRES_INITDB_ARGS: "--data-checksums"
+      POSTGRES_INITDB_ARGS: '--data-checksums'
       # Uncomment the DB_STORAGE_TYPE: 'HDD' var if your database isn't stored on SSDs
       # DB_STORAGE_TYPE: 'HDD'
     volumes:
@@ -83,3 +80,6 @@ services:
     restart: unless-stopped
     healthcheck:
       disable: false
+
+volumes:
+  model-cache:
