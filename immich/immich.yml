@@ -36,9 +36,9 @@ services:
       - "docktail.service.name=immich"
       - "docktail.service.port=2283"
       - "docktail.service.service-port=443"
-      - "docktail.service.direct=false"
+      # - "docktail.service.direct=false"
       - "docktail.tags=tag:docktail"
-      - "docktail.service.description=Image Server"
+      - "docktail.service.description=Image Backup Server"
 
   immich-machine-learning:
     container_name: immich_machine_learning
