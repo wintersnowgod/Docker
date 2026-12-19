@@ -337,40 +337,6 @@ runAction() {
         docker compose -f "$composeFile" -p "$projectName" pull
         return $?
         ;;
-    status)
-        shift
-
-        local followLogs=false
-        local containerName=""
-
-        while [[ $# -gt 0 ]]; do
-            case "$1" in
-            -f)
-                followLogs=true
-                ;;
-            *)
-                if [[ -n "$containerName" ]]; then
-                    echo "Error: status accepts only one container name"
-                    return 1
-                fi
-                containerName="$1"
-                ;;
-            esac
-            shift
-        done
-
-        if [[ -z "$containerName" ]]; then
-            echo "Error: container name required"
-            return 1
-        fi
-
-        if $followLogs; then
-            docker logs -f "$containerName"
-        else
-            docker logs "$containerName"
-        fi
-        return $?
-        ;;
     esac
 }
 
@@ -605,8 +571,8 @@ helpMenu() {
     echo -e "                -f                 Used with status arg to follow the container logs."
     echo -e "   --help/-h                       print the help menu"
     echo
-    echo -e "Any other Args other than these are passed through as docker command. for example \"dockerctl images\" is passed through as \"docker images\""
-    echo -e "Refer to \"docker --help\" for their uses"
+    echo -e "Any other Args other than these are passed through as docker command. for example 'dockerctl images' is passed through as 'docker images'"
+    echo -e "Refer to 'docker --help' for their uses"
     echo
     echo -e "NOTE: Needs docker compose .yml files either in current dir or provide the path to docker-compose .yml file as in example"
     echo -e "examples:"
@@ -620,6 +586,20 @@ helpMenu() {
     echo -e "NOTE: You can use multiple compose.yml file separated by space (except for status arg. It shows log of one container only)"
     echo -e "  $(basename "$0") args composefile1 composefile2 composefile3"
 }
+
+# status > logs
+if [[ "$1" == "status" ]]; then
+    statusContainerCount=0
+    for arg in "${@:3}"; do
+        [[ "$arg" != "-f" ]] && statusContainerCount=$((statusContainerCount + 1))
+    done
+    if [[ $statusContainerCount -gt 1 ]]; then
+        echo "Error: status accepts at most one container name" >&2
+        exit 1
+    fi
+    unset statusContainerCount arg
+    set -- logs "${@:2}"
+fi
 
 # normalize: `enable ... --now` -> `start`, `disable ... --now` -> `stop`
 if [[ ("$1" == "enable" || "$1" == "disable") && " $* " == *" --now "* ]]; then
